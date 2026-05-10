@@ -1,0 +1,21 @@
+# Environments
+.env
+.venv
+venv/
+ENV/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Database
+*.db
+*.sqlite3
+traveloop.db
+
+# OS Files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traveloop — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  :root {
+    --night: #0d1117;
+    --deep: #131a24;
+    --panel: #101820;
+    --amber: #e8a045;
+    --amber-light: #f5c47a;
+    --amber-glow: rgba(232,160,69,0.15);
+    --text: #f0ece3;
+    --muted: #8a9ab0;
+    --border: rgba(240,236,227,0.1);
+    --input-bg: rgba(240,236,227,0.05);
+    --error: #e05c5c;
+    --success: #5cb87a;
+  }
+ 
+  html, body {
+    height: 100%;
+    font-family: 'Outfit', sans-serif;
+    background: var(--night);
+    color: var(--text);
+    overflow: hidden;
+  }
+ 
+  /* ── Layout ── */
+  .shell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100vh;
+  }
+ 
+  /* ── Left brand panel ── */
+  .brand {
+    position: relative;
+    background: var(--panel);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px 52px;
+  }
+ 
+  /* Star field */
+  .stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: var(--bright, 0.7); transform: scale(1.2); }
+  }
+ 
+  /* Route line SVG */
+  .route-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.08;
+    pointer-events: none;
+  }
+  .route-path {
+    stroke: var(--amber);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+    animation: drawRoute 3s ease-out 0.5s forwards;
+  }
+  @keyframes drawRoute {
+    to { stroke-dashoffset: 0; }
+  }
+ 
+  .brand-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 0.8s ease both;
+  }
+  .brand-logo span { color: var(--amber); }
+ 
+  .brand-headline {
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 0.8s ease 0.15s both;
+  }
+  .brand-headline h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(38px, 4vw, 54px);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .brand-headline h1 em {
+    font-style: italic;
+    color: var(--amber-light);
+  }
+  .brand-headline p {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.7;
+    max-width: 320px;
+  }
+ 
+  /* Destination cards */
+  .dest-cards {
+    position: absolute;
+    bottom: 52px;
+    left: 52px;
+    right: 52px;
+    display: flex;
+    gap: 10px;
+    z-index: 2;
+    animation: fadeUp 0.8s ease 0.35s both;
+  }
+  .dest-card {
+    flex: 1;
+    background: rgba(240,236,227,0.06);
+    border: 0.5px solid rgba(240,236,227,0.12);
+    border-radius: 12px;
+    padding: 14px;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+    cursor: default;
+  }
+  .dest-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(232,160,69,0.4);
+  }
+  .dest-card .city { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .dest-card .country { font-size: 11px; color: var(--muted); }
+  .dest-card .temp {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--amber-light);
+    margin-top: 8px;
+  }
+  .dest-card .weather-icon { font-size: 20px; margin-bottom: 4px; }
+ 
+  /* Floating dot markers */
+  .marker {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .marker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+    position: relative;
+  }
+  .marker-dot::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid var(--amber);
+    opacity: 0.4;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: 0.4; }
+    50% { transform: scale(1.6); opacity: 0; }
+  }
+ 
+  /* ── Right form panel ── */
+  .form-panel {
+    background: var(--deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 52px;
+    position: relative;
+    overflow-y: auto;
+  }
+ 
+  .form-wrap {
+    width: 100%;
+    max-width: 380px;
+  }
+ 
+  /* Tab switcher */
+  .switcher {
+    display: flex;
+    background: rgba(240,236,227,0.05);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 36px;
+  }
+  .switcher button {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .switcher button.active {
+    background: var(--amber);
+    color: #0d1117;
+  }
+ 
+  .form-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .form-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+ 
+  /* Form fields */
+  .field {
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+  .field input {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--input-bg);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .field input::placeholder { color: rgba(138,154,176,0.5); }
+  .field input:focus {
+    border-color: var(--amber);
+    background: rgba(232,160,69,0.07);
+  }
+  .field input.error { border-color: var(--error); }
+  .field input.valid { border-color: var(--success); }
+  .field-error {
+    font-size: 11px;
+    color: var(--error);
+    margin-top: 5px;
+    display: none;
+  }
+  .field-error.show { display: block; }
+ 
+  /* Password toggle */
+  .pw-wrap { position: relative; }
+  .pw-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 16px;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+  .pw-toggle:hover { color: var(--amber); }
+ 
+  /* Submit button */
+  .btn-submit {
+    width: 100%;
+    padding: 14px;
+    background: var(--amber);
+    color: #0d1117;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-submit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.2s;
+  }
+  .btn-submit:hover { background: var(--amber-light); }
+  .btn-submit:active { transform: scale(0.99); }
+ 
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--border);
+  }
+ 
+  .btn-google {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-google:hover {
+    border-color: rgba(240,236,227,0.25);
+    background: rgba(240,236,227,0.04);
+  }
+ 
+  .forgot {
+    text-align: right;
+    margin-top: -8px;
+    margin-bottom: 18px;
+  }
+  .forgot a {
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .forgot a:hover { color: var(--amber); }
+ 
+  .terms {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 20px;
+    line-height: 1.6;
+  }
+  .terms a { color: var(--amber); text-decoration: none; }
+ 
+  /* Section visibility */
+  .login-only, .signup-only { transition: opacity 0.25s ease; }
+  body.signup-mode .login-only { display: none; }
+  body:not(.signup-mode) .signup-only { display: none; }
+ 
+  /* Success flash */
+  .success-toast {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--success);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 100;
+    transition: transform 0.4s ease;
+    pointer-events: none;
+  }
+  .success-toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+ 
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+ 
+  /* Responsive */
+  @media (max-width: 768px) {
+    .shell { grid-template-columns: 1fr; }
+    .brand { display: none; }
+    .form-panel { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+ 
+<div class="success-toast" id="toast">Welcome aboard ✈</div>
+ 
+<div class="shell">
+ 
+  <!-- ── Brand Panel ── -->
+  <div class="brand">
+    <div class="stars" id="stars"></div>
+    <svg class="route-svg" viewBox="0 0 500 600" preserveAspectRatio="none">
+      <path class="route-path" d="M 60 480 Q 120 320 200 260 Q 280 200 340 150 Q 400 100 450 60"/>
+    </svg>
+    <div class="marker" style="left:120px;top:320px;"><div class="marker-dot"></div></div>
+    <div class="marker" style="left:240px;top:230px;"><div class="marker-dot" style="animation-delay:0.7s"></div></div>
+    <div class="marker" style="left:360px;top:150px;"><div class="marker-dot" style="animation-delay:1.4s"></div></div>
+    <div class="brand-logo">Travel<span>oop</span></div>
+    <div class="brand-headline">
+      <h1>Your next <em>adventure</em><br>starts here</h1>
+      <p>Plan multi-city trips with AI, track budgets, and share your journeys — all in one place.</p>
+    </div>
+    <div class="dest-cards">
+      <div class="dest-card">
+        <div class="weather-icon">🌤</div>
+        <div class="city">Paris</div>
+        <div class="country">France</div>
+        <div class="temp">18°C</div>
+      </div>
+      <div class="dest-card">
+        <div class="weather-icon">☀️</div>
+        <div class="city">Rajasthan</div>
+        <div class="country">India</div>
+        <div class="temp">34°C</div>
+      </div>
+      <div class="dest-card">
+        <div class="weather-icon">🌧</div>
+        <div class="city">Tokyo</div>
+        <div class="country">Japan</div>
+        <div class="temp">22°C</div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ── Form Panel ── -->
+  <div class="form-panel">
+    <div class="form-wrap">
+      <div class="switcher">
+        <button id="btn-login" class="active" onclick="setMode('login')">Sign in</button>
+        <button id="btn-signup" onclick="setMode('signup')">Create account</button>
+      </div>
+ 
+      <!-- Login form -->
+      <div class="login-only">
+        <div class="form-title">Welcome back</div>
+        <div class="form-sub">Sign in to continue planning your trips</div>
+        <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+          <div class="field">
+            <label>Email address</label>
+            <input type="email" id="l-email" placeholder="you@example.com" autocomplete="email">
+            <div class="field-error" id="l-email-err">Please enter a valid email address</div>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <div class="pw-wrap">
+              <input type="password" id="l-pass" placeholder="Your password" autocomplete="current-password">
+              <button type="button" class="pw-toggle" onclick="togglePw('l-pass',this)">👁</button>
+            </div>
+            <div class="field-error" id="l-pass-err">Password cannot be empty</div>
+          </div>
+          <div class="forgot"><a href="#">Forgot password?</a></div>
+          <button type="submit" class="btn-submit">Sign in to Traveloop</button>
+        </form>
+        <div class="divider">or continue with</div>
+        <button class="btn-google">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+          Continue with Google
+        </button>
+        <p class="terms">Don't have an account? <a href="#" onclick="setMode('signup');return false;">Create one free</a></p>
+      </div>
+ 
+      <!-- Signup form -->
+      <div class="signup-only">
+        <div class="form-title">Start exploring</div>
+        <div class="form-sub">Create your free Traveloop account</div>
+        <form id="signupForm" onsubmit="handleSignup(event)" novalidate>
+          <div class="field">
+            <label>Full name</label>
+            <input type="text" id="s-name" placeholder="Your full name" autocomplete="name">
+            <div class="field-error" id="s-name-err">Name must be at least 2 characters</div>
+          </div>
+          <div class="field">
+            <label>Email address</label>
+            <input type="email" id="s-email" placeholder="you@example.com" autocomplete="email">
+            <div class="field-error" id="s-email-err">Please enter a valid email address</div>
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <div class="pw-wrap">
+              <input type="password" id="s-pass" placeholder="Min. 6 characters" autocomplete="new-password" oninput="checkStrength(this.value)">
+              <button type="button" class="pw-toggle" onclick="togglePw('s-pass',this)">👁</button>
+            </div>
+            <div class="field-error" id="s-pass-err">Password must be at least 6 characters</div>
+            <div id="strength-bar" style="height:3px;border-radius:2px;margin-top:6px;background:var(--border);transition:all 0.3s;">
+              <div id="strength-fill" style="height:100%;border-radius:2px;width:0;transition:all 0.3s;"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Confirm password</label>
+            <div class="pw-wrap">
+              <input type="password" id="s-pass2" placeholder="Repeat your password" autocomplete="new-password">
+              <button type="button" class="pw-toggle" onclick="togglePw('s-pass2',this)">👁</button>
+            </div>
+            <div class="field-error" id="s-pass2-err">Passwords do not match</div>
+          </div>
+          <button type="submit" class="btn-submit">Create my account</button>
+        </form>
+        <div class="divider">or</div>
+        <button class="btn-google">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+          Sign up with Google
+        </button>
+        <p class="terms">By creating an account, you agree to our<br>
+          <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<script>
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + 0.5;
+  s.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${Math.random()*100}%; top:${Math.random()*100}%;
+    --d:${(Math.random()*4+2).toFixed(1)}s;
+    --delay:-${(Math.random()*5).toFixed(1)}s;
+    --bright:${(Math.random()*0.5+0.4).toFixed(2)};
+  `;
+  starsEl.appendChild(s);
+}
+ 
+function setMode(mode) {
+  if (mode === 'signup') {
+    document.body.classList.add('signup-mode');
+    document.getElementById('btn-signup').classList.add('active');
+    document.getElementById('btn-login').classList.remove('active');
+  } else {
+    document.body.classList.remove('signup-mode');
+    document.getElementById('btn-login').classList.add('active');
+    document.getElementById('btn-signup').classList.remove('active');
+  }
+}
+ 
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁'; }
+}
+ 
+function checkStrength(val) {
+  const fill = document.getElementById('strength-fill');
+  let score = 0;
+  if (val.length >= 6) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const pct = (score / 4) * 100;
+  const colors = ['#e05c5c','#e8a045','#e8d045','#5cb87a'];
+  fill.style.width = pct + '%';
+  fill.style.background = colors[Math.max(0, score-1)] || 'transparent';
+}
+ 
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  if (msg) { el.textContent = msg; el.classList.add('show'); }
+  else el.classList.remove('show');
+}
+function markField(inputId, valid) {
+  const inp = document.getElementById(inputId);
+  inp.classList.remove('error','valid');
+  inp.classList.add(valid ? 'valid' : 'error');
+}
+function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+ 
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  let ok = true;
+ 
+  if (!isEmail(email)) { markField('l-email',false); showErr('l-email-err','Please enter a valid email address'); ok=false; }
+  else { markField('l-email',true); showErr('l-email-err'); }
+ 
+  if (!pass) { markField('l-pass',false); showErr('l-pass-err','Password cannot be empty'); ok=false; }
+  else { markField('l-pass',true); showErr('l-pass-err'); }
+ 
+  if (ok) {
+    const btn = e.target.querySelector('.btn-submit');
+    btn.textContent = 'Signing in…';
+    btn.disabled = true;
+    
+    fetch('/api/auth/login', { 
+        method: 'POST', 
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: pass }) 
+    })
+    .then(r => r.json().then(data => ({status: r.status, body: data})))
+    .then(res => {
+        btn.textContent = 'Sign in to Traveloop';
+        btn.disabled = false;
+        if (res.status === 200) {
+            localStorage.setItem('token', res.body.token);
+            showToast('Welcome back! Redirecting…');
+            setTimeout(() => window.location = '/dashboard', 1200);
+        } else {
+            showErr('l-pass-err', res.body.error || 'Login failed');
+            markField('l-pass', false);
+        }
+    })
+    .catch(err => {
+        btn.textContent = 'Sign in to Traveloop';
+        btn.disabled = false;
+        showErr('l-pass-err', 'Network error');
+    });
+  }
+}
+ 
+function handleSignup(e) {
+  e.preventDefault();
+  const name  = document.getElementById('s-name').value.trim();
+  const email = document.getElementById('s-email').value.trim();
+  const pass  = document.getElementById('s-pass').value;
+  const pass2 = document.getElementById('s-pass2').value;
+  let ok = true;
+ 
+  if (name.length < 2) { markField('s-name',false); showErr('s-name-err','Name must be at least 2 characters'); ok=false; }
+  else { markField('s-name',true); showErr('s-name-err'); }
+ 
+  if (!isEmail(email)) { markField('s-email',false); showErr('s-email-err','Please enter a valid email address'); ok=false; }
+  else { markField('s-email',true); showErr('s-email-err'); }
+ 
+  if (pass.length < 6) { markField('s-pass',false); showErr('s-pass-err','Password must be at least 6 characters'); ok=false; }
+  else { markField('s-pass',true); showErr('s-pass-err'); }
+ 
+  if (pass !== pass2) { markField('s-pass2',false); showErr('s-pass2-err','Passwords do not match'); ok=false; }
+  else if (pass2) { markField('s-pass2',true); showErr('s-pass2-err'); }
+ 
+  if (ok) {
+    const btn = e.target.querySelector('.btn-submit');
+    btn.textContent = 'Creating account…';
+    btn.disabled = true;
+    
+    fetch('/api/auth/register', { 
+        method: 'POST', 
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, email: email, password: pass }) 
+    })
+    .then(r => r.json().then(data => ({status: r.status, body: data})))
+    .then(res => {
+        btn.textContent = 'Create my account';
+        btn.disabled = false;
+        if (res.status === 201) {
+            localStorage.setItem('token', res.body.token);
+            showToast('Account created! Redirecting…');
+            setTimeout(() => window.location = '/dashboard', 1500);
+        } else {
+            showErr('s-pass-err', res.body.error || 'Registration failed');
+            markField('s-pass', false);
+        }
+    })
+    .catch(err => {
+        btn.textContent = 'Create my account';
+        btn.disabled = false;
+        showErr('s-pass-err', 'Network error');
+    });
+  }
+}
+ 
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+ 
+document.getElementById('l-email').addEventListener('blur', function() {
+  if (this.value && !isEmail(this.value)) { markField('l-email',false); showErr('l-email-err','Please enter a valid email address'); }
+  else if (this.value) { markField('l-email',true); showErr('l-email-err'); }
+});
+document.getElementById('s-email').addEventListener('blur', function() {
+  if (this.value && !isEmail(this.value)) { markField('s-email',false); showErr('s-email-err','Please enter a valid email address'); }
+  else if (this.value) { markField('s-email',true); showErr('s-email-err'); }
+});
+document.getElementById('s-pass2').addEventListener('input', function() {
+  const p1 = document.getElementById('s-pass').value;
+  if (this.value && this.value !== p1) { markField('s-pass2',false); showErr('s-pass2-err','Passwords do not match'); }
+  else if (this.value) { markField('s-pass2',true); showErr('s-pass2-err'); }
+});
+</script>
+</body>
+</html>

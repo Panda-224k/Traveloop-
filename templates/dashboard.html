@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traveloop — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+:root {
+  --night: #0d1117;
+  --deep: #131a24;
+  --panel: #101820;
+  --amber: #e8a045;
+  --amber-light: #f5c47a;
+  --text: #f0ece3;
+  --text-secondary: #8a9ab0;
+  --border: rgba(240,236,227,0.1);
+  --border-secondary: rgba(240,236,227,0.15);
+  --bg-primary: var(--deep);
+  --bg-secondary: var(--panel);
+  --font-sans: 'Outfit', sans-serif;
+  --border-radius-lg: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-sans); }
+body { background: var(--night); color: var(--text); padding: 40px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+.app-container { width: 100%; max-width: 1000px; }
+
+.nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.nb { padding: 7px 14px; border-radius: 20px; border: 0.5px solid var(--border-secondary); background: var(--panel); font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text-secondary); transition: all .15s; }
+.nb.on { background: var(--amber); color: #000; border-color: var(--amber); }
+
+.frame { border-radius: var(--border-radius-lg); border: 0.5px solid var(--border); overflow: hidden; display: flex; height: 600px; background: var(--night); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.sidebar { width: 200px; background: var(--panel); flex-shrink: 0; display: flex; flex-direction: column; padding: 0; border-right: 0.5px solid var(--border); }
+.sb-logo { padding: 24px 20px 18px; border-bottom: 0.5px solid var(--border); }
+.sb-logo-text { font-size: 20px; font-weight: 600; color: var(--text); letter-spacing: .5px; font-family: 'Cormorant Garamond', serif; }
+.sb-logo-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.sb-nav { padding: 16px 12px; flex: 1; }
+.sb-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text-secondary); cursor: pointer; margin-bottom: 4px; transition: all .15s; }
+.sb-item.active { background: rgba(232,160,69,0.15); color: var(--amber); }
+.sb-item:hover:not(.active) { background: rgba(240,236,227,0.05); color: var(--text); }
+.sb-item i { font-size: 18px; }
+.sb-bottom { padding: 16px 12px; border-top: 0.5px solid var(--border); }
+.sb-user { display: flex; align-items: center; gap: 10px; }
+.sb-av { width: 32px; height: 32px; border-radius: 50%; background: var(--amber); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #000; flex-shrink: 0; }
+.sb-uname { font-size: 12px; color: var(--text); font-weight: 500; }
+
+.main { flex: 1; background: var(--night); overflow-y: auto; display: flex; flex-direction: column; }
+.topbar { background: var(--panel); border-bottom: 0.5px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.tb-title { font-size: 16px; font-weight: 500; color: var(--text); }
+.tb-right { display: flex; align-items: center; gap: 12px; }
+.tb-badge { background: rgba(232,160,69,0.1); color: var(--amber); font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 500; }
+.tb-logout { font-size: 12px; padding: 6px 12px; border-radius: 20px; border: 0.5px solid var(--border); background: transparent; cursor: pointer; color: var(--text); transition: all 0.2s; }
+.tb-logout:hover { background: rgba(240,236,227,0.05); }
+
+.content { padding: 24px; flex: 1; }
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+.greeting { font-size: 22px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+.greeting-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; }
+
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.stat { background: var(--panel); border-radius: 10px; padding: 14px 16px; border: 0.5px solid var(--border); }
+.stat-val { font-size: 22px; font-weight: 500; color: var(--text); }
+.stat-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+.stat-accent { border-left: 3px solid var(--amber); border-radius: 0 10px 10px 0; }
+
+.sec-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.sec-link { font-size: 11px; color: var(--amber-light); cursor: pointer; }
+
+.weather-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.wcard { background: var(--panel); border-radius: 10px; padding: 12px; border: 0.5px solid var(--border); text-align: center; }
+.wcard-city { font-size: 11px; font-weight: 500; color: var(--text); }
+.wcard-temp { font-size: 24px; font-weight: 500; color: var(--text); margin: 6px 0 4px; }
+.wcard-cond { font-size: 11px; color: var(--text-secondary); }
+.wcard-icon { font-size: 20px; margin-bottom: 4px; color: var(--amber); }
+
+.trip-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.tcard { background: var(--panel); border-radius: 10px; padding: 16px; border: 0.5px solid var(--border); }
+.tcard-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.tcard-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.tcard-badge { font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
+.badge-up { background: rgba(92,184,122,0.1); color: #5cb87a; }
+.badge-pl { background: rgba(232,160,69,0.1); color: var(--amber); }
+.tcard-dest { font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.tcard-dest i { font-size: 14px; color: var(--amber-light); }
+.tcard-footer { display: flex; justify-content: space-between; align-items: center; border-top: 0.5px solid var(--border); padding-top: 10px; margin-top: 6px; }
+.tcard-budget { font-size: 13px; font-weight: 500; color: var(--amber); }
+.tcard-days { font-size: 11px; color: var(--text-secondary); }
+
+.ai-hero { background: var(--panel); border-radius: 12px; padding: 24px; margin-bottom: 20px; position: relative; overflow: hidden; border: 0.5px solid var(--border); }
+.ai-hero-title { font-size: 18px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+.ai-hero-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 18px; }
+.ai-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.ai-inp { background: var(--night); border: 0.5px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.ai-inp label { display: block; font-size: 10px; color: var(--text-secondary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .5px; }
+.ai-inp .val { font-size: 14px; color: var(--text); font-weight: 500; }
+.ai-btn { background: var(--amber); color: #000; border: none; border-radius: 8px; padding: 12px 20px; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background 0.2s; }
+.ai-btn:hover { background: var(--amber-light); }
+.ai-btn i { font-size: 16px; }
+.ai-result { background: var(--panel); border-radius: 10px; border: 0.5px solid var(--border); overflow: hidden; }
+.ai-day { border-bottom: 0.5px solid var(--border); padding: 14px 18px; }
+.ai-day:last-child { border-bottom: none; }
+.ai-day-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ai-day-num { background: var(--amber); color: #000; font-size: 11px; font-weight: 600; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ai-day-city { font-size: 14px; font-weight: 500; color: var(--text); }
+.ai-day-date { font-size: 11px; color: var(--text-secondary); margin-left: auto; }
+.acts { display: flex; flex-direction: column; gap: 8px; padding-left: 34px; }
+.act { display: flex; align-items: center; gap: 10px; }
+.act-time { font-size: 11px; color: var(--amber-light); width: 44px; flex-shrink: 0; }
+.act-name { font-size: 13px; color: var(--text); }
+.act-cost { font-size: 11px; color: var(--text-secondary); margin-left: auto; }
+.act-type { font-size: 10px; padding: 2px 8px; border-radius: 20px; }
+.t-sight { background: rgba(24, 95, 165, 0.2); color: #6ba7eb; }
+.t-hotel { background: rgba(133, 79, 11, 0.2); color: #e8a045; }
+.t-food { background: rgba(59, 109, 17, 0.2); color: #5cb87a; }
+
+.itin-header { background: var(--panel); border-radius: 10px; padding: 16px 20px; border: 0.5px solid var(--border); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+.itin-title { font-size: 16px; font-weight: 500; color: var(--text); }
+.itin-meta { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+.itin-actions { display: flex; gap: 8px; }
+.itin-act-btn { font-size: 11px; padding: 6px 12px; border-radius: 20px; border: 0.5px solid var(--border); background: var(--night); color: var(--text); cursor: pointer; }
+.itin-act-btn.primary { background: var(--amber); color: #000; border-color: var(--amber); }
+
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-day { display: flex; gap: 16px; margin-bottom: 16px; }
+.tl-left { display: flex; flex-direction: column; align-items: center; width: 36px; flex-shrink: 0; }
+.tl-circle { width: 36px; height: 36px; border-radius: 50%; background: var(--night); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tl-circle span { font-size: 11px; color: var(--text); font-weight: 500; }
+.tl-line { width: 1px; background: var(--border); flex: 1; margin-top: 6px; }
+.tl-content { flex: 1; }
+.tl-city { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 10px; }
+.tl-acts { display: flex; flex-direction: column; gap: 8px; }
+.tl-act { background: var(--panel); border-radius: 8px; padding: 12px 14px; border: 0.5px solid var(--border); display: flex; align-items: center; gap: 10px; }
+.tl-act-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
+.tl-act-name { font-size: 13px; color: var(--text); flex: 1; }
+.tl-act-time { font-size: 11px; color: var(--amber-light); }
+.tl-act-cost { font-size: 11px; color: var(--text-secondary); }
+
+.budget-top { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.b-stat { background: var(--panel); border-radius: 10px; padding: 14px 16px; border: 0.5px solid var(--border); }
+.b-stat-val { font-size: 18px; font-weight: 500; }
+.b-stat-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.b-ok { color: #5cb87a; }
+.b-warn { color: var(--amber); }
+.b-over { color: #e05c5c; }
+.donut-wrap { background: var(--panel); border-radius: 10px; padding: 20px; border: 0.5px solid var(--border); margin-bottom: 16px; display: flex; gap: 24px; align-items: center; }
+.donut-legend { flex: 1; }
+.dl-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.dl-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.dl-name { font-size: 13px; color: var(--text); flex: 1; }
+.dl-val { font-size: 13px; font-weight: 500; color: var(--text); }
+.dl-pct { font-size: 11px; color: var(--text-secondary); }
+.bars { background: var(--panel); border-radius: 10px; padding: 20px; border: 0.5px solid var(--border); }
+.bar-item { margin-bottom: 14px; }
+.bar-hd { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.bar-lbl { font-size: 13px; color: var(--text); }
+.bar-val { font-size: 13px; font-weight: 500; color: var(--text); }
+.bar-track { height: 8px; background: var(--night); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; }
+
+.search-bar { background: var(--panel); border-radius: 10px; padding: 12px 16px; border: 0.5px solid var(--border); display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.search-bar i { color: var(--text-secondary); font-size: 18px; }
+.search-bar input { background: transparent; border: none; outline: none; font-size: 14px; color: var(--text); width: 100%; }
+.search-bar input::placeholder { color: var(--text-secondary); }
+.filter-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-chip { padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 500; border: 0.5px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; }
+.filter-chip.on { background: var(--amber); color: #000; border-color: var(--amber); }
+.city-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.city-card { background: var(--panel); border-radius: 10px; border: 0.5px solid var(--border); overflow: hidden; }
+.city-img { height: 80px; display: flex; align-items: center; justify-content: center; font-size: 36px; background: var(--night); border-bottom: 1px solid var(--border); }
+.city-info { padding: 12px 14px; }
+.city-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.city-country { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; }
+.city-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.city-cost { font-size: 11px; color: var(--amber); font-weight: 500; }
+.city-add { background: rgba(232,160,69,0.15); color: var(--amber); font-size: 11px; padding: 4px 10px; border-radius: 20px; border: none; cursor: pointer; font-weight: 500; }
+.city-add:hover { background: var(--amber); color: #000; }
+.stars { color: var(--amber); font-size: 11px; }
+
+/* Logout logic */
+#logout-btn { background: rgba(240,236,227,0.05); }
+#logout-btn:hover { background: rgba(224, 92, 92, 0.15); color: #e05c5c; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="nav" role="tablist">
+    <button class="nb on" onclick="sw(0)" role="tab">Dashboard</button>
+    <button class="nb" onclick="sw(1)" role="tab">AI trip generator</button>
+    <button class="nb" onclick="sw(2)" role="tab">Itinerary view</button>
+    <button class="nb" onclick="sw(3)" role="tab">Budget screen</button>
+    <button class="nb" onclick="sw(4)" role="tab">City search</button>
+  </div>
+
+  <div class="frame">
+    <div class="sidebar">
+      <div class="sb-logo">
+        <div class="sb-logo-text"><i class="ti ti-plane" style="color:var(--amber)" aria-hidden="true"></i> Traveloop</div>
+        <div class="sb-logo-sub">Your travel planner</div>
+      </div>
+      <div class="sb-nav" id="sbnav">
+        <div class="sb-item active" onclick="sw(0)"><i class="ti ti-home" aria-hidden="true"></i> Dashboard</div>
+        <div class="sb-item" onclick="sw(1)"><i class="ti ti-sparkles" aria-hidden="true"></i> AI planner</div>
+        <div class="sb-item" onclick="sw(2)"><i class="ti ti-map-2" aria-hidden="true"></i> My trips</div>
+        <div class="sb-item" onclick="sw(3)"><i class="ti ti-chart-pie" aria-hidden="true"></i> Budget</div>
+        <div class="sb-item" onclick="sw(4)"><i class="ti ti-search" aria-hidden="true"></i> Cities</div>
+      </div>
+      <div class="sb-bottom">
+        <div class="sb-user">
+          <div class="sb-av">U</div>
+          <div class="sb-uname" id="user-name-display">Explorer</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div class="tb-title" id="tb-title">Dashboard</div>
+        <div class="tb-right">
+          <div class="tb-badge"><i class="ti ti-bell" aria-hidden="true"></i> 2 trips upcoming</div>
+          <button class="tb-logout" id="logout-btn" onclick="logout()">Log Out ↗</button>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <div class="page active" id="p0">
+          <div class="greeting">Good morning, <span id="greeting-name">Explorer</span>! <i class="ti ti-plane" style="color:var(--amber);font-size:20px" aria-hidden="true"></i></div>
+          <div class="greeting-sub">You have 2 upcoming trips. Where to next?</div>
+          <div class="stats-row">
+            <div class="stat stat-accent"><div class="stat-val">5</div><div class="stat-lbl">Total trips</div></div>
+            <div class="stat"><div class="stat-val">2</div><div class="stat-lbl">Upcoming</div></div>
+            <div class="stat"><div class="stat-val">12</div><div class="stat-lbl">Cities visited</div></div>
+            <div class="stat"><div class="stat-val">₹1.8L</div><div class="stat-lbl">Budget planned</div></div>
+          </div>
+          <div class="sec-title">Live weather — your destinations <span class="sec-link" onclick="loadWeather()">Refresh</span></div>
+          <div class="weather-row" id="weather-container">
+            <div class="wcard"><div class="wcard-city">Mumbai</div><i class="ti ti-cloud wcard-icon" aria-hidden="true"></i><div class="wcard-temp">32°</div><div class="wcard-cond">Partly cloudy</div></div>
+            <div class="wcard"><div class="wcard-city">Goa</div><i class="ti ti-sun wcard-icon" aria-hidden="true"></i><div class="wcard-temp">29°</div><div class="wcard-cond">Sunny</div></div>
+            <div class="wcard"><div class="wcard-city">Jaipur</div><i class="ti ti-sun wcard-icon" aria-hidden="true"></i><div class="wcard-temp">38°</div><div class="wcard-cond">Hot & clear</div></div>
+            <div class="wcard"><div class="wcard-city">Manali</div><i class="ti ti-snowflake wcard-icon" style="color:#6ba7eb" aria-hidden="true"></i><div class="wcard-temp">9°</div><div class="wcard-cond">Light snow</div></div>
+          </div>
+          <div class="sec-title">Your trips <span class="sec-link">View all</span></div>
+          <div class="trip-row">
+            <div class="tcard">
+              <div class="tcard-top"><div class="tcard-name">Golden Triangle Tour</div><div class="tcard-badge badge-up">Upcoming</div></div>
+              <div class="tcard-dest"><i class="ti ti-map-pin" aria-hidden="true"></i> Delhi · Agra · Jaipur</div>
+              <div class="tcard-footer"><div class="tcard-budget">₹45,000</div><div class="tcard-days">8 days · Jun 15</div></div>
+            </div>
+            <div class="tcard">
+              <div class="tcard-top"><div class="tcard-name">Goa Beach Escape</div><div class="tcard-badge badge-pl">Planning</div></div>
+              <div class="tcard-dest"><i class="ti ti-map-pin" aria-hidden="true"></i> Goa · Gokarna</div>
+              <div class="tcard-footer"><div class="tcard-budget">₹28,000</div><div class="tcard-days">5 days · Jul 4</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="p1">
+          <div class="ai-hero">
+            <div class="ai-hero-title"><i class="ti ti-sparkles" style="color:var(--amber)" aria-hidden="true"></i> AI trip generator</div>
+            <div class="ai-hero-sub">Tell us where and how long — Gemini builds your perfect day-by-day plan</div>
+            <div class="ai-row">
+              <div class="ai-inp"><label>Destinations</label><div class="val">Mumbai, Goa</div></div>
+              <div class="ai-inp"><label>Days</label><div class="val">5 days</div></div>
+              <div class="ai-inp"><label>Budget</label><div class="val">₹ 50,000</div></div>
+            </div>
+            <button class="ai-btn"><i class="ti ti-sparkles" aria-hidden="true"></i> Generate my trip</button>
+          </div>
+          <div class="sec-title">Generated itinerary <span style="font-size:10px;background:rgba(92,184,122,0.1);color:#5cb87a;padding:3px 8px;border-radius:20px;font-weight:500">Ready in 3 sec</span></div>
+          <div class="ai-result">
+            <div class="ai-day">
+              <div class="ai-day-hd"><div class="ai-day-num">1</div><div class="ai-day-city">Mumbai</div><div class="ai-day-date">Jun 15</div></div>
+              <div class="acts">
+                <div class="act"><span class="act-time">10 AM</span><span class="act-name">Gateway of India</span><span class="act-type t-sight">sightseeing</span><span class="act-cost">Free</span></div>
+                <div class="act"><span class="act-time">1 PM</span><span class="act-name">Leopold Cafe lunch</span><span class="act-type t-food">food</span><span class="act-cost">₹800</span></div>
+                <div class="act"><span class="act-time">Night</span><span class="act-name">Hotel Colaba</span><span class="act-type t-hotel">hotel</span><span class="act-cost">₹2,500</span></div>
+              </div>
+            </div>
+            <div class="ai-day">
+              <div class="ai-day-hd"><div class="ai-day-num">2</div><div class="ai-day-city">Mumbai → Goa</div><div class="ai-day-date">Jun 16</div></div>
+              <div class="acts">
+                <div class="act"><span class="act-time">9 AM</span><span class="act-name">Baga Beach morning</span><span class="act-type t-sight">sightseeing</span><span class="act-cost">Free</span></div>
+                <div class="act"><span class="act-time">Night</span><span class="act-name">Beach resort stay</span><span class="act-type t-hotel">hotel</span><span class="act-cost">₹3,200</span></div>
+              </div>
+            </div>
+            <div class="ai-day" style="opacity:.6">
+              <div class="ai-day-hd"><div class="ai-day-num">3</div><div class="ai-day-city">Goa</div><div class="ai-day-date">Jun 17</div></div>
+              <div class="acts">
+                <div class="act"><span class="act-time">10 AM</span><span class="act-name">Dudhsagar Falls trek</span><span class="act-type t-sight">sightseeing</span><span class="act-cost">₹500</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="p2">
+          <div class="itin-header">
+            <div>
+              <div class="itin-title">Golden Triangle Tour</div>
+              <div class="itin-meta">Jun 15 – Jun 22 &nbsp;·&nbsp; 8 days &nbsp;·&nbsp; 3 cities &nbsp;·&nbsp; ₹45,000 budget</div>
+            </div>
+            <div class="itin-actions">
+              <button class="itin-act-btn"><i class="ti ti-share" aria-hidden="true"></i> Share</button>
+              <button class="itin-act-btn primary"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button>
+            </div>
+          </div>
+          <div class="timeline">
+            <div class="tl-day">
+              <div class="tl-left"><div class="tl-circle"><span>D1</span></div><div class="tl-line"></div></div>
+              <div class="tl-content">
+                <div class="tl-city"><i class="ti ti-map-pin" style="color:var(--amber);font-size:14px" aria-hidden="true"></i> Delhi <span style="font-size:11px;color:var(--text-secondary);font-weight:400">— Jun 15</span></div>
+                <div class="tl-acts">
+                  <div class="tl-act"><div class="tl-act-dot"></div><div class="tl-act-name">India Gate visit</div><div class="tl-act-time">10 AM</div><div class="tl-act-cost">Free</div></div>
+                  <div class="tl-act"><div class="tl-act-dot" style="background:#6ba7eb"></div><div class="tl-act-name">Chandni Chowk food walk</div><div class="tl-act-time">2 PM</div><div class="tl-act-cost">₹600</div></div>
+                  <div class="tl-act"><div class="tl-act-dot" style="background:var(--text-secondary)"></div><div class="tl-act-name">Hotel in Connaught Place</div><div class="tl-act-time">Night</div><div class="tl-act-cost">₹3,200</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="tl-day">
+              <div class="tl-left"><div class="tl-circle"><span>D2</span></div><div class="tl-line"></div></div>
+              <div class="tl-content">
+                <div class="tl-city"><i class="ti ti-map-pin" style="color:var(--amber);font-size:14px" aria-hidden="true"></i> Agra <span style="font-size:11px;color:var(--text-secondary);font-weight:400">— Jun 16</span></div>
+                <div class="tl-acts">
+                  <div class="tl-act"><div class="tl-act-dot"></div><div class="tl-act-name">Taj Mahal sunrise visit</div><div class="tl-act-time">6 AM</div><div class="tl-act-cost">₹1,100</div></div>
+                  <div class="tl-act"><div class="tl-act-dot" style="background:#6ba7eb"></div><div class="tl-act-name">Agra Fort tour</div><div class="tl-act-time">11 AM</div><div class="tl-act-cost">₹550</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="tl-day" style="opacity:.6">
+              <div class="tl-left"><div class="tl-circle"><span>D3</span></div></div>
+              <div class="tl-content">
+                <div class="tl-city"><i class="ti ti-map-pin" style="color:var(--amber);font-size:14px" aria-hidden="true"></i> Jaipur <span style="font-size:11px;color:var(--text-secondary);font-weight:400">— Jun 17</span></div>
+                <div class="tl-acts">
+                  <div class="tl-act"><div class="tl-act-dot"></div><div class="tl-act-name">Amber Fort elephant ride</div><div class="tl-act-time">9 AM</div><div class="tl-act-cost">₹900</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="p3">
+          <div class="budget-top">
+            <div class="b-stat"><div class="b-stat-val b-ok">₹38,450</div><div class="b-stat-lbl">Estimated total</div></div>
+            <div class="b-stat"><div class="b-stat-val b-warn">₹45,000</div><div class="b-stat-lbl">Your budget</div></div>
+            <div class="b-stat"><div class="b-stat-val" style="color:#5cb87a">₹6,550</div><div class="b-stat-lbl">Remaining <i class="ti ti-arrow-down" style="font-size:12px" aria-hidden="true"></i></div></div>
+          </div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" width="120" height="120" viewBox="0 0 110 110" aria-hidden="true">
+              <circle cx="55" cy="55" r="40" fill="none" stroke="var(--deep)" stroke-width="18"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="var(--amber)" stroke-width="18" stroke-dasharray="100 151" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="#5cb87a" stroke-width="18" stroke-dasharray="60 151" stroke-dashoffset="-100" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="#6ba7eb" stroke-width="18" stroke-dasharray="45 151" stroke-dashoffset="-160" transform="rotate(-90 55 55)"/>
+              <circle cx="55" cy="55" r="40" fill="none" stroke="#e05c5c" stroke-width="18" stroke-dasharray="46 151" stroke-dashoffset="-205" transform="rotate(-90 55 55)"/>
+              <text x="55" y="52" text-anchor="middle" font-size="12" fill="var(--text)" font-weight="500">Total</text>
+              <text x="55" y="66" text-anchor="middle" font-size="11" fill="var(--text-secondary)">₹38,450</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="dl-item"><div class="dl-dot" style="background:var(--amber)"></div><div class="dl-name">Hotels</div><div class="dl-val">₹15,200</div><div class="dl-pct">40%</div></div>
+              <div class="dl-item"><div class="dl-dot" style="background:#5cb87a"></div><div class="dl-name">Transport</div><div class="dl-val">₹9,100</div><div class="dl-pct">24%</div></div>
+              <div class="dl-item"><div class="dl-dot" style="background:#6ba7eb"></div><div class="dl-name">Activities</div><div class="dl-val">₹6,900</div><div class="dl-pct">18%</div></div>
+              <div class="dl-item"><div class="dl-dot" style="background:#e05c5c"></div><div class="dl-name">Food</div><div class="dl-val">₹7,250</div><div class="dl-pct">18%</div></div>
+            </div>
+          </div>
+          <div class="bars">
+            <div class="sec-title" style="margin-bottom:14px">Daily spend <span style="font-size:11px;color:var(--text-secondary);font-weight:400">avg ₹4,806/day</span></div>
+            <div class="bar-item">
+              <div class="bar-hd"><span class="bar-lbl">Day 1 — Delhi</span><span class="bar-val">₹4,800</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:68%;background:var(--amber)"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-hd"><span class="bar-lbl">Day 2 — Agra</span><span class="bar-val">₹6,200</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:88%;background:#e05c5c"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-hd"><span class="bar-lbl">Day 3 — Jaipur</span><span class="bar-val">₹3,900</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:55%;background:#5cb87a"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="page" id="p4">
+          <div class="search-bar">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="text" placeholder="Search cities — 'Udaipur', 'Kerala'...">
+          </div>
+          <div class="filter-row">
+            <div class="filter-chip on">All India</div>
+            <div class="filter-chip">Beach</div>
+            <div class="filter-chip">Mountains</div>
+            <div class="filter-chip">Heritage</div>
+            <div class="filter-chip">Budget friendly</div>
+          </div>
+          <div class="city-grid">
+            <div class="city-card"><div class="city-img"><i class="ti ti-building-mosque" style="color:var(--amber)" aria-hidden="true"></i></div><div class="city-info"><div class="city-name">Jaipur</div><div class="city-country">Rajasthan, India</div><div class="city-meta"><span class="city-cost">₹2,800/day</span><button class="city-add">+ Add</button></div><div class="stars">★★★★★</div></div></div>
+            <div class="city-card"><div class="city-img"><i class="ti ti-waves" style="color:#5cb87a" aria-hidden="true"></i></div><div class="city-info"><div class="city-name">Goa</div><div class="city-country">Goa, India</div><div class="city-meta"><span class="city-cost">₹3,100/day</span><button class="city-add">+ Add</button></div><div class="stars">★★★★★</div></div></div>
+            <div class="city-card"><div class="city-img"><i class="ti ti-mountain" style="color:#6ba7eb" aria-hidden="true"></i></div><div class="city-info"><div class="city-name">Manali</div><div class="city-country">Himachal, India</div><div class="city-meta"><span class="city-cost">₹2,200/day</span><button class="city-add">+ Add</button></div><div class="stars">★★★★</div></div></div>
+            <div class="city-card"><div class="city-img"><i class="ti ti-om" style="color:#e05c5c" aria-hidden="true"></i></div><div class="city-info"><div class="city-name">Varanasi</div><div class="city-country">Uttar Pradesh</div><div class="city-meta"><span class="city-cost">₹1,800/day</span><button class="city-add">+ Add</button></div><div class="stars">★★★★</div></div></div>
+            <div class="city-card"><div class="city-img"><i class="ti ti-leaf" style="color:#5cb87a" aria-hidden="true"></i></div><div class="city-info"><div class="city-name">Munnar</div><div class="city-country">Kerala, India</div><div class="city-meta"><span class="city-cost">₹2,500/day</span><button class="city-add">+ Add</button></div><div class="stars">★★★★★</div></div></div>
+            <div class="city-card"><div class="city-img"><i class="ti ti-building" style="color:#a885f8" aria-hidden="true"></i></div><div class="city-info"><div class="city-name">Udaipur</div><div class="city-country">Rajasthan, India</div><div class="city-meta"><span class="city-cost">₹2,600/day</span><button class="city-add">+ Add</button></div><div class="stars">★★★★★</div></div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Check login status on page load
+document.addEventListener('DOMContentLoaded', () => {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    window.location = '/';
+  } else {
+    // Fetch /api/dashboard to populate user info
+    fetch('/api/dashboard', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    })
+    .then(r => {
+      if (!r.ok) { window.location = '/'; return null; }
+      return r.json();
+    })
+    .then(data => {
+      if(data && data.user) {
+        document.getElementById('user-name-display').textContent = data.user.name;
+        document.getElementById('greeting-name').textContent = data.user.name.split(' ')[0];
+        document.querySelector('.sb-av').textContent = data.user.name.charAt(0).toUpperCase();
+      }
+    });
+  }
+});
+
+function logout() {
+  localStorage.removeItem('token');
+  window.location = '/';
+}
+
+const titles=['Dashboard','AI trip generator','Itinerary view','Budget screen','City search'];
+const sbitems=document.querySelectorAll('.sb-item');
+const tabs=document.querySelectorAll('.nb');
+function sw(i){
+  document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('active',j===i));
+  sbitems.forEach((s,j)=>s.classList.toggle('active',j===i));
+  tabs.forEach((t,j)=>t.classList.toggle('on',j===i));
+  document.getElementById('tb-title').textContent=titles[i];
+}
+sbitems.forEach((s,i)=>s.addEventListener('click',()=>sw(i)));
+
+function loadWeather() {
+    console.log("Refreshing weather...");
+}
+</script>
+</body>
+</html>
